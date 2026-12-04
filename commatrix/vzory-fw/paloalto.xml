@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+<config version="10.2.0">
+  <shared>
+    <address>
+      <entry name="DNS-SRV"><ip-netmask>10.35.0.53/32</ip-netmask></entry>
+    </address>
+  </shared>
+  <devices>
+    <entry name="localhost.localdomain">
+      <deviceconfig><system><hostname>PA-L35-01</hostname></system></deviceconfig>
+      <vsys>
+        <entry name="vsys1">
+          <address>
+            <entry name="SPRAVA"><ip-netmask>10.39.255.0/24</ip-netmask></entry>
+            <entry name="SW-L35"><ip-netmask>10.35.255.192/28</ip-netmask></entry>
+            <entry name="WEB-1"><ip-range>10.35.1.10-10.35.1.11</ip-range></entry>
+          </address>
+          <address-group>
+            <entry name="CILE-SPRAVY"><static><member>SW-L35</member><member>WEB-1</member></static></entry>
+          </address-group>
+          <service>
+            <entry name="tcp-22"><protocol><tcp><port>22</port></tcp></protocol></entry>
+            <entry name="dns"><protocol><udp><port>53</port></udp></protocol></entry>
+          </service>
+          <service-group>
+            <entry name="SPRAVA-SLUZBY"><members><member>tcp-22</member><member>service-https</member></members></entry>
+          </service-group>
+          <rulebase>
+            <security>
+              <rules>
+                <entry name="sprava">
+                  <from><member>mgmt</member></from><to><member>inside</member></to>
+                  <source><member>SPRAVA</member></source>
+                  <destination><member>CILE-SPRAVY</member></destination>
+                  <application><member>any</member></application>
+                  <service><member>SPRAVA-SLUZBY</member></service>
+                  <action>allow</action>
+                </entry>
+                <entry name="dns">
+                  <from><member>inside</member></from><to><member>dmz</member></to>
+                  <source><member>any</member></source>
+                  <destination><member>DNS-SRV</member></destination>
+                  <application><member>dns</member></application>
+                  <service><member>application-default</member></service>
+                  <action>allow</action>
+                </entry>
+                <entry name="telnet-zakaz">
+                  <from><member>mgmt</member></from><to><member>inside</member></to>
+                  <source><member>any</member></source>
+                  <destination><member>any</member></destination>
+                  <application><member>telnet</member></application>
+                  <service><member>any</member></service>
+                  <action>deny</action>
+                  <disabled>yes</disabled>
+                </entry>
+              </rules>
+            </security>
+          </rulebase>
+        </entry>
+      </vsys>
+    </entry>
+  </devices>
+</config>

@@ -1,0 +1,25 @@
+hostname R-L52-01
+!
+object-group network SPRAVA
+ host 10.39.255.1
+ 10.39.254.0 255.255.255.0
+!
+interface GigabitEthernet0/1
+ ip address 10.52.98.1 255.255.255.0
+ ip access-group IN-L52 in
+!
+ip access-list extended IN-L52
+ remark sprava
+ 10 permit tcp object-group SPRAVA host 10.52.255.113 eq 22
+ 20 permit udp 10.52.98.0 0.0.0.255 host 10.48.1.1 eq ntp
+ 30 deny tcp any any eq telnet
+ 40 permit tcp 10.52.0.0 0.0.255.255 10.35.1.0 0.0.0.255 range 8000 8010
+ 50 permit icmp any any echo
+ 60 deny ip any any log
+ip access-list extended NEPOUZITY
+ 10 permit ip any any
+!
+access-list 10 permit 10.39.255.0 0.0.0.255
+line vty 0 4
+ access-class 10 in
+!

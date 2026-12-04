@@ -1,0 +1,4 @@
+firewall,politika,pravidlo,poradi,akce,zdroj,cil,protokol,port,aktivni,popis
+FW-PRIKLAD,inside -> dmz,sprava,1,allow,SPRAVA,10.35.255.192/28,tcp,22 443,ano,objekty se rozbalí z fw-objekty-vzor.csv
+FW-PRIKLAD,inside -> dmz,dns,2,allow,any,10.35.0.53,udp,53,ano,
+FW-PRIKLAD,inside -> dmz,zbytek,3,deny,any,any,,,ano,úklidové pravidlo

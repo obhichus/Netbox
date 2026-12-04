@@ -4,6 +4,24 @@ Historie změn a všech problémů, které se při stavbě a provozu řešily. N
 Každý problém má **Příznak / Příčina / Řešení / Stav** (vyřešeno · obejito · otevřené).
 Hesla, tokeny a adresy strojů jsou záměrně vynechány.
 
+## 2026-12-04: matice z firewallů
+
+#### 79. Matice z firewallů nemá s čím porovnat naši matici
+- **Příznak:** `fw_na_matici.py` převedl z 1732 pravidel demo snímku jen 6 řádků; NetBox běží na offline
+  serveru ve vnitřní síti, kde se mimo něj nic spouštět nesmí, a pravidla mohou přijít jen jako stažené
+  konfigurace firewallů (Palo Alto, Fortinet, Cisco), ne přes IP Fabric.
+- **Příčina:** `fw_na_matici.py` bral z pravidla jen první adresu, pravidla se zdrojem nebo cílem any
+  zahazoval a uměl jen IP Fabric API; objekty a skupiny firewallů neznal.
+- **Řešení:** nový `commatrix/fw_matice.py` (jen standardní knihovna, Python 3.9 z RHEL9): čtečky konfigurací
+  Fortinet, Palo Alto (XML) a Cisco IOS/NX-OS ACL, IP Fabric API i uložený JSON/CSV, vlastní CSV formát;
+  rozbalí objekty, skupiny, rozsahy a služby. Výstupy: matice z firewallů (všechna pravidla, široká označená),
+  porovnání naší matice s pravidly (verdikty, viz `commatrix/README.md`), pravidla navíc, volitelně formát
+  pro `commatrix_check.py`. Běží z příkazové řádky na NetBox serveru i jako dva NetBox Scripty
+  (registruje `deploy/install-commatrix.sh`). Vzorové konfigurace v `commatrix/vzory-fw/`,
+  `python3 fw_matice.py test` je ověří.
+- **Stav:** otevřené: vyzkoušeno na vzorových konfiguracích a proti IP Fabric API (mock), na skutečných
+  konfiguracích SŽ ani na živém IP Fabricu zatím ne. Čtečky mohou potřebovat doladit podle reálných exportů.
+
 ## 2026-10-24: import z IP Fabricu a známé pasti
 
 - Z dřívější pracovní relace převzaty kapitoly 9 a 10:
@@ -665,4 +683,4 @@ Hesla, tokeny a adresy strojů jsou záměrně vynechány.
 
 ---
 
-**Celkem: 78 problémů.** Otevřené zůstávají: 12 (varování v konfiguraci), 43 (IPv6 link-local), 48 (NEDOSTUPNÉ z VLAN 333) a 51 (nevysvětlená nulová nástěnka). Ostatní jsou vyřešené nebo obejité.
+**Celkem: 79 problémů.** Otevřené zůstávají: 12 (varování v konfiguraci), 43 (IPv6 link-local), 48 (NEDOSTUPNÉ z VLAN 333), 51 (nevysvětlená nulová nástěnka) a 79 (matice z firewallů neověřená na skutečných konfiguracích). Ostatní jsou vyřešené nebo obejité.
