@@ -66,6 +66,9 @@ chráněný) a vypíše odkaz na pull request; konfiguraci z netbox-dockeru ukl�
   (past 10.9). Dokud se to nestane, nálezy z této matice neukazovat kolegům jako skutečné.
 - **`fw_prehled_script.py`** nebyl nikdy spuštěn z nástěnky od začátku do konce. Je zaregistrovaný
   a proklik funguje, ale celý běh ověřený není.
+- **`commatrix/fw_matice.py`** (matice z konfigurací Palo Alto/Fortinet/Cisco a z IP Fabricu, porovnání s maticí)
+  je ověřený jen na vzorech v `commatrix/vzory-fw/`, ne na skutečných exportech SŽ. Ve vnitřní síti se smí
+  spouštět jen na NetBox serveru. Výsledek porovnání je „co říkají pravidla“, ne simulace cesty.
 - Nálezy matice se neukládají jako Journal Entries, takže je nelze vypsat widgetem na nástěnce.
 - Neimportují se tabulky sousedů a linků (bez nich nelze kreslit topologii).
 - Nenamapovaný endpoint `managed-networks`: neimportovaných 104 hostů a 120 hraničních rozhraní.

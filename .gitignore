@@ -16,3 +16,8 @@ fw_prehled.csv
 fw_siroka_pravidla.csv
 report.csv
 ipf_prehled.csv
+# výstupy fw_matice.py (obsahují adresy a pravidla firewallů)
+fw-matice*.csv
+porovnani*.csv
+pravidla-navic*.csv
+pravidla-*.json

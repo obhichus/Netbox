@@ -449,7 +449,8 @@ nedostaly. Doplní je příkaz v příloze A.
 | `commatrix_script.py` | kontrola matice, verze 1 |
 | `commatrix_v2.py` | kontrola matice, verze 2 — verdikt první, prolinkované nálezy, souhrn, CSV |
 | `fw_discover.py` | sondování 17 kandidátských tabulek bezpečnosti, `nacti_env()` |
-| `fw_na_matici.py` | pravidla na kandidátskou matici |
+| `fw_na_matici.py` | pravidla na kandidátskou matici (nahrazeno `fw_matice.py`) |
+| `fw_matice.py` | matice z konfigurací firewallů / IP Fabricu a porovnání s maticí |
 | `fw_prehled.py` | hygienická statistika pravidel |
 | `fw_prehled_script.py` | tentýž přehled jako NetBox Script |
 

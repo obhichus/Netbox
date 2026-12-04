@@ -7,7 +7,7 @@ SRC=${1:-/opt/netbox-offline/commatrix}
 
 # Jen tyto soubory jsou NetBox Scripts (Customization -> Scripts).
 # Ostatni .py jsou nastroje pro hostitele nebo pro manage.py shell.
-NETBOX_SCRIPTS="commatrix_v2.py commatrix_script.py fw_prehled_script.py"
+NETBOX_SCRIPTS="commatrix_v2.py commatrix_script.py fw_prehled_script.py fw_matice.py"
 
 shopt -s nullglob
 for f in $NETBOX_SCRIPTS; do

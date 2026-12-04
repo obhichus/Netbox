@@ -201,6 +201,8 @@ Pořadí je závazné, každý krok pracuje s výsledkem předchozího. Podrobn�
 
 Pak kontrola matice (`commatrix_script.py` / `commatrix_check.py`) a přehled firewallů
 (`fw_discover.py` → `fw_prehled.py`, `fw_na_matici.py`), viz [commatrix/README.md](commatrix/README.md).
+Komunikační matici z pravidel firewallů (Palo Alto, Fortinet, Cisco ACL nebo IP Fabric) a její porovnání
+s naší maticí dělá `commatrix/fw_matice.py`, viz [Matice z firewallů](commatrix/README.md#matice-z-firewallů).
 Po změně map, skriptů nebo nastavení spustit `commatrix/export_konfigurace.py` a JSONy commitnout
 do `export-konfigurace/`. Na původním Ubuntu stroji to celé (zdrojáky, konfigurace, export, kontrola
 úniku hesel, commit) dělá `commatrix/zaloha_na_git.sh`, viz [docs/ZALOHA-NA-GIT.md](docs/ZALOHA-NA-GIT.md).
