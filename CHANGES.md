@@ -4,6 +4,27 @@ Historie změn a všech problémů, které se při stavbě a provozu řešily. N
 Každý problém má **Příznak / Příčina / Řešení / Stav** (vyřešeno · obejito · otevřené).
 Hesla, tokeny a adresy strojů jsou záměrně vynechány.
 
+## 2026-12-10: přihlašování přes Active Directory (LDAP)
+
+#### 92. NetBox je potřeba připojit na AD/LDAP; nutná přeinstalace?
+- **Příznak:** požadavek přihlašovat se do NetBoxu na offline serveru (RHEL 9.6) doménovými účty; nebylo
+  jasné, jestli je nutné doinstalovat balíčky na RHEL nebo měnit instalační balíček a instalovat znovu.
+- **Příčina:** nic nechybí. Obraz `netboxcommunity/netbox:v4.6.10-5.0.2` už má `python-ldap` 3.4.7
+  a `django-auth-ldap` 5.3.0 i načítání `/etc/netbox/config/ldap/`. Konfigurace přes samotné proměnné
+  obrazu ale pro AD nestačí: bere jen jednu povinnou skupinu, výchozí `GroupOfNamesType` nevidí vnořené
+  skupiny AD a plní `is_staff`, který NetBox 4.x nemá. `REMOTE_AUTH_ENABLED=true`, které se k tomu často
+  radí, je přihlášení HTTP hlavičkou (SSO přes proxy) a s LDAP by otevřelo podvržení hlavičky `Remote-User`.
+- **Řešení:** `configuration/ldap_extra.py` (v kontejneru `/etc/netbox/config/ldap/extra.py`, připojený
+  v `quadlet/netbox.container` a `netbox-worker.container`): vnořené skupiny AD, víc skupin oddělených
+  středníkem, jen `is_active`/`is_superuser`, volitelný debug log. Zakomentovaný blok `AUTH_LDAP_*`
+  v `env/netbox.env.example`, `deploy/ldap-test.sh` (TLS a certifikát, servisní účet, uživatel a skupiny,
+  bez zápisu do DB), CA certifikát AD přes systémové certifikáty RHEL (`configure-ipfabric.py` skládá
+  `env/ca-bundle.crt` znovu ze systémových). Návod a požadavky na správce AD: [docs/LDAP-AD.md](docs/LDAP-AD.md).
+  Kontrola načtení LDAP konfigurace přidána do `test/rhel9-e2e.sh`.
+- **Stav:** otevřené: ověřeno na obrazu 4.6.10 proti testovacímu OpenLDAP s LDAPS a vlastní CA
+  (přihlášení, vnořená skupina, superuživatel, odmítnutí bez skupiny, práva ze skupiny, lokální admin
+  dál funguje); se skutečným AD SŽ zatím ne, čeká se na údaje od správce AD.
+
 ## 2026-12-04: matice z firewallů
 
 #### 79. Matice z firewallů nemá s čím porovnat naši matici

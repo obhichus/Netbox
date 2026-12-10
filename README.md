@@ -175,6 +175,7 @@ převezme i `SECRET_KEY` a `API_TOKEN_PEPPER_*`, aby dál platily API tokeny. Ar
 | nahrát změněné skripty/matice | upravit v `/opt/commatrix/`, pak `/opt/netbox-offline/deploy/install-commatrix.sh` |
 | skript v NetBox shellu | `/opt/netbox-offline/deploy/nb-shell.sh /opt/commatrix/primarni_ip.py` |
 | upgrade | nový balíček, znovu `deploy/install.sh` (hesla, konfigurace i data zůstanou) |
+| přihlašování přes AD/LDAP | blok `AUTH_LDAP_*` v `env/netbox.env`, test `/opt/netbox-offline/deploy/ldap-test.sh <uzivatel>`, návod a požadavky na správce AD v [docs/LDAP-AD.md](docs/LDAP-AD.md) |
 
 Ekvivalenty příkazů z původní dokumentace (`docker compose …` v `/opt/netbox-docker`):
 
@@ -242,6 +243,7 @@ na které se dá narazit znovu:
 | 78 | historie změn se maže po 90 dnech | `CHANGELOG_RETENTION`/`JOB_RETENTION` přes ConfigRevision (0 = nemazat) |
 | 80 | RHEL bez IPv6: `Address family not supported by protocol` | `GRANIAN_HOST=0.0.0.0` v `env/netbox.env` |
 | 81 | proměnné v quadletech prázdné | žádné `$PROMENNE` v `Exec`/`HealthCmd`, hesla v souborech |
+| 92 | připojení na AD/LDAP | bez přeinstalace: `env/netbox.env` + `configuration/ldap_extra.py` + CA do systémových certifikátů, [docs/LDAP-AD.md](docs/LDAP-AD.md); `REMOTE_AUTH_ENABLED` nechat `false` |
 
 Otevřené: varování při startu (č. 12), IPv6 link-local (43), NEDOSTUPNÉ z VLAN 333 v demo síti (48),
 výchozí API pepper po migraci (85).

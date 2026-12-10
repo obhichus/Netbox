@@ -63,6 +63,11 @@ from django.contrib.auth import get_user_model; U=get_user_model()
 U.objects.filter(username=\"admin\").exists() or U.objects.create_superuser(\"admin\",\"a@b.c\",\"test-heslo-123\"); print(\"SUPERUSER OK\")
 " 2>/dev/null | grep OK'
 
+say "LDAP/AD: knihovny a configuration/ldap_extra.py v kontejneru (bez AD serveru, jen nacteni)"
+x 'podman exec netbox test -f /etc/netbox/config/ldap/extra.py && podman exec netbox /opt/netbox/netbox/manage.py shell -c "
+from netbox.authentication import LDAPBackend; b = LDAPBackend(); print(\"LDAP OK\", type(b.settings.GROUP_TYPE).__name__)
+" 2>/dev/null | grep "LDAP OK"'
+
 say "zaloha"
 x '/opt/netbox-offline/deploy/backup.sh && ls -la /opt/netbox-offline/backups | tail -3'
 

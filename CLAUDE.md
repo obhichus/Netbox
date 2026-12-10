@@ -69,6 +69,8 @@ chráněný) a vypíše odkaz na pull request; konfiguraci z netbox-dockeru ukl�
 - **`commatrix/fw_matice.py`** (matice z konfigurací Palo Alto/Fortinet/Cisco a z IP Fabricu, porovnání s maticí)
   je ověřený jen na vzorech v `commatrix/vzory-fw/`, ne na skutečných exportech SŽ. Ve vnitřní síti se smí
   spouštět jen na NetBox serveru. Výsledek porovnání je „co říkají pravidla“, ne simulace cesty.
+- **Přihlašování přes AD/LDAP** ([docs/LDAP-AD.md](docs/LDAP-AD.md)) je ověřené jen proti testovacímu OpenLDAP,
+  se skutečným AD SŽ ne. `REMOTE_AUTH_ENABLED` musí zůstat `false` (to je SSO hlavičkou, ne LDAP).
 - Nálezy matice se neukládají jako Journal Entries, takže je nelze vypsat widgetem na nástěnce.
 - Neimportují se tabulky sousedů a linků (bez nich nelze kreslit topologii).
 - Nenamapovaný endpoint `managed-networks`: neimportovaných 104 hostů a 120 hraničních rozhraní.
