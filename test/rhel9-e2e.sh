@@ -68,6 +68,13 @@ x 'podman exec netbox test -f /etc/netbox/config/ldap/extra.py && podman exec ne
 from netbox.authentication import LDAPBackend; b = LDAPBackend(); print(\"LDAP OK\", type(b.settings.GROUP_TYPE).__name__)
 " 2>/dev/null | grep "LDAP OK"'
 
+say "transformacni mapy (nastavil install.sh)"
+x '/opt/netbox-offline/deploy/nb-shell.sh /opt/netbox-offline/deploy/nastav-mapy.py MAPY_JEN_KONTROLA=1 2>/dev/null' | tee /dev/stderr | grep -q "k nastaveni 0 poli"
+x 'podman exec netbox /opt/netbox/netbox/manage.py shell -c "
+from ipfabric_netbox.models import IPFabricTransformField as F
+print(\"SERIAL\", F.objects.get(transform_map__name=\"Device Transform Map\", transform_map__group=None, target_field=\"serial\").template)
+" 2>/dev/null' | tee /dev/stderr | grep -q "SERIAL {{ object.nb_serial }}"
+
 say "zaloha"
 x '/opt/netbox-offline/deploy/backup.sh && ls -la /opt/netbox-offline/backups | tail -3'
 
@@ -82,5 +89,22 @@ x 'grep -h ^Image= /etc/containers/systemd/netbox.container /etc/containers/syst
 x 'podman exec netbox /opt/netbox/venv/bin/python -c "import ipfabric; print(\"SDK v bezicim NetBoxu\", ipfabric.__version__)"' | tee /dev/stderr | grep -q " 7\.5\."
 x 'podman exec netbox /opt/netbox/venv/bin/python /opt/ipfabric-wheels/check.py' | tee /dev/stderr | grep -q "SDK 7\.5\.[0-9]* OK"
 x 'curl -sf -o /dev/null -w "login po prepnuti HTTP %{http_code}\n" http://127.0.0.1:8000/login/'
+
+say "upgrade: znovu netbox-offline-install nad bezici instalaci (data, admin, zaloha, mapy)"
+# rozbit jednu mapu, upgrade ji ma vratit
+x 'podman exec netbox /opt/netbox/netbox/manage.py shell -c "
+from ipfabric_netbox.models import IPFabricTransformField as F
+F.objects.filter(transform_map__name=\"Device Transform Map\", target_field=\"name\").update(source_field=\"hostname\", template=\"\")
+" 2>/dev/null'
+PRED=$(x 'ls -1d /opt/netbox-offline/backups/*/ | wc -l')
+if [ -n "$RPM" ]; then x 'netbox-offline-install' | tee /tmp/upgrade.log; else x "cd /root/instalace/$NAME && ./deploy/install.sh" | tee /tmp/upgrade.log; fi
+grep -q "upgrade: zaloha pred zmenou" /tmp/upgrade.log || { echo "upgrade neudelal zalohu"; exit 1; }
+PO=$(x 'ls -1d /opt/netbox-offline/backups/*/ | wc -l'); [ "$PO" -gt "$PRED" ] || { echo "pocet zaloh se nezvysil ($PRED -> $PO)"; exit 1; }
+grep -q "ZMENA   Device Transform Map / name" /tmp/upgrade.log || { echo "upgrade nevratil mapu"; exit 1; }
+x 'podman exec netbox /opt/netbox/netbox/manage.py shell -c "
+from django.contrib.auth import get_user_model; print(\"ADMIN PO UPGRADU\", get_user_model().objects.filter(username=\"admin\").exists())
+" 2>/dev/null' | grep -q "ADMIN PO UPGRADU True"
+x 'grep -h ^Image= /etc/containers/systemd/netbox.container' | tee /dev/stderr | grep -q localhost/netbox-ipfabric
+x 'curl -sf -o /dev/null -w "login po upgradu HTTP %{http_code}\n" http://127.0.0.1:8000/login/'
 
 say "VSE OK"

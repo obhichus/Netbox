@@ -276,17 +276,20 @@ Výsledek: plugin dostane SDK odpovídající verzi (přepnutí běží bez inte
 v **IP Fabric → Sources**. Konfigurátor ověří spojení a načte seznam snímků. Když spojení selže, vypíše
 důvod a skončí kódem 2. Opravte příčinu (URL, firewall, certifikát, účet) a spusťte ho znovu.
 
-### 6a. Transformační mapy, před prvním importem **[uživatel, správce NetBoxu]**
+### 6a. Transformační mapy (nastaví instalace sama)
 
-Čistá instalace má jen výchozí mapy pluginu. S nimi import na síti SŽ spadne (sériová čísla NULL,
-jména delší než 64 znaků, IP adresy bez rozhraní). Upravené mapy jsou jen v databázi, takže je na novém
-serveru musíte zadat ručně v **IP Fabric → Transform Maps**, doslovně podle
-[IMPORT-RUTINA.md, kap. 9.6](IMPORT-RUTINA.md#96-transformační-mapy). Pomůcka:
-`export-konfigurace/plugin-ipfabrictransformfield.json` ukazuje stav na původním stroji (pole `template`).
-Při převzetí dat ze starého stroje (krok 5) se mapy přenesou s databází a tento krok odpadá.
+Výchozí mapy pluginu by na síti SŽ import shodily (sériová čísla NULL, jména delší než 64 znaků, IP adresy
+bez rozhraní). `install.sh` (`netbox-offline-install`) je proto při každé instalaci i upgradu nastaví na
+stav z [IMPORT-RUTINA.md, kap. 9.6](IMPORT-RUTINA.md#96-transformační-mapy) skriptem `deploy/nastav-mapy.py`.
+Mění jen pole, která se liší, a ve výpisu ukáže původní hodnotu. Ručně **[root]**:
 
-Mapy IPAddress a MACAddress musí obsahovat `object.nb_serial or object.sn`, ne jen `nb_serial`
-(past [10.5](ZNAME-PASTI.md#105-po-opravě-serialu-spadnou-všechny-ip-adresy-na-nulu)).
+```bash
+/opt/netbox-offline/deploy/nb-shell.sh /opt/netbox-offline/deploy/nastav-mapy.py MAPY_JEN_KONTROLA=1   # jen ukáže rozdíly
+/opt/netbox-offline/deploy/nb-shell.sh /opt/netbox-offline/deploy/nastav-mapy.py                       # nastaví
+```
+
+Kdo mapy na serveru záměrně upravil jinak, spustí instalaci s `NASTAV_MAPY=0 netbox-offline-install`.
+Mapy fungují jen s daty z `push_ipf_data.py` (dopočítává sloupce `nb_serial` a `nb_name`).
 
 ### 6b. Import, pořadí je závazné **[root]**
 
@@ -348,9 +351,28 @@ Zálohy kopírujte i mimo server.
 
 ### Upgrade na nový balíček
 
-Nový balíček rozbalit jako v kroku 3 a znovu spustit `./deploy/install.sh`. Hesla, data, konfigurace
-i nastavení IP Fabricu zůstanou, nahrají se jen nové obrazy. Konfigurátor IP Fabricu se spustí sám s
-uloženým nastavením. Před upgradem udělejte zálohu.
+Nové RPM se instaluje stejně jako první, `dnf` pozná vyšší verzi (datum v Release) a provede upgrade:
+
+```bash
+sha256sum -c netbox-offline-*.rpm.sha256
+dnf install ./netbox-offline-*.rpm     # jen vymění soubory v /opt/netbox-offline-balik, NetBox běží dál
+netbox-offline-install                 # vlastní upgrade
+```
+
+`netbox-offline-install` při upgradu:
+
+1. zazálohuje databázi, média a skripty do `/opt/netbox-offline/backups` (vypnutí `ZALOHA=0`),
+2. nahraje nové obrazy a soubory; hesla, `env/`, upravená `configuration/*.py` a data zůstanou,
+3. nastaví transformační mapy (krok 6a) a znovu zaregistruje skripty matice,
+4. podle uloženého `env/ipfabric.conf` znovu nastaví SDK pro verzi IP Fabricu. Když IP Fabric zrovna není
+   dostupný, jen varuje a NetBox běží dál.
+
+Varianta bez RPM: nový archiv rozbalit jako v kroku 3 a spustit `./deploy/install.sh`, dělá totéž.
+Návrat k předchozí verzi: `restore.sh` se zálohou z bodu 1 a předchozí balíček (`dnf downgrade ./starsi.rpm`
+a `netbox-offline-install`).
+
+Upgrade z verze v1.0: blok `AUTH_LDAP_*` pro přihlášení přes AD v `env/netbox.env` není (env se při upgradu
+nepřepisuje). Kdo chce AD, zkopíruje ho z `env/netbox.env.example`, viz [LDAP-AD.md](LDAP-AD.md).
 
 ---
 
@@ -406,7 +428,6 @@ a výstupy při problémech přenášejte ven jako text.
 - [ ] CA certifikát (PEM) interní certifikační autority: pro IP Fabric a pro AD
 - [ ] CSV komunikační matice, případně exporty konfigurací firewallů pro `fw_matice.py`
 - [ ] při převzetí dat: `netbox-export-<datum>.tar.gz` ze starého stroje (krok 5)
-- [ ] tento repozitář nebo aspoň `docs/` (transformační mapy, kap. 9.6), aby šel číst i bez internetu
 
 **Vyřídit předem s ostatními:**
 
@@ -422,7 +443,7 @@ a výstupy při problémech přenášejte ven jako text.
 3. [ ] správce nebo převzetí dat (krok 5), přihlášení v prohlížeči
 4. [ ] AD/LDAP (krok 5, volitelné), `ldap-test.sh <uživatel>` bez chyb
 5. [ ] IP Fabric (krok 6), konfigurátor skončí bez chyby a vypíše snímky
-6. [ ] transformační mapy (6a), pak import v pořadí 6b
+6. [ ] transformační mapy nastavila instalace (6a, kontrola `MAPY_JEN_KONTROLA=1`), pak import v pořadí 6b
 7. [ ] kontrola počtů proti dashboardu IP Fabricu ([IMPORT-RUTINA.md, kap. 9.7](IMPORT-RUTINA.md#97-kontrola-po-importu))
 8. [ ] kontrola matice (krok 7)
 9. [ ] noční záloha do cronu a kopie záloh mimo server (krok 8)

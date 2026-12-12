@@ -5,6 +5,7 @@
 #
 # Vysledek: dist/netbox-offline-<verze NetBoxu>-<datum>.el9.x86_64.rpm
 # Na RHEL9 (root):  dnf install ./netbox-offline-*.rpm  &&  netbox-offline-install
+# Upgrade je totez: dnf install ./novejsi.rpm (vyssi Release = datum) && netbox-offline-install
 #
 # RPM jen rozbali balicek do /opt/netbox-offline-balik a prida prikaz netbox-offline-install.
 # Samotnou instalaci (nahrani obrazu, hesla, sluzby) dela az ten prikaz, ne RPM: trva minuty
@@ -71,6 +72,18 @@ SH
 chmod 755 %{buildroot}%{_sbindir}/netbox-offline-install %{buildroot}%{_sbindir}/netbox-ipfabric-config
 
 %post
+if [ "\$1" -ge 2 ]; then
+cat <<'MSG'
+
+UPGRADE: novy balicek je rozbaleny v /opt/netbox-offline-balik, bezici NetBox se zatim nezmenil.
+Dokonceni upgradu (jako root):   netbox-offline-install
+  - nejdriv zazalohuje databazi do /opt/netbox-offline/backups
+  - hesla, data, konfigurace a napojeni na IP Fabric zustanou
+Navod: /opt/netbox-offline-balik/INSTALACE.md, krok 8 (Upgrade)
+
+MSG
+exit 0
+fi
 cat <<'MSG'
 
 NetBox offline balicek je rozbaleny v /opt/netbox-offline-balik.

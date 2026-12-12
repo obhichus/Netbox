@@ -6,6 +6,22 @@ Hesla, tokeny a adresy strojů jsou záměrně vynechány.
 
 ## 2026-12-12: dokumentace nasazení na offline server
 
+#### 94. Transformační mapy se na novém serveru zadávaly ručně, upgrade nebyl jištěný
+- **Příznak:** na čistém serveru jsou jen výchozí mapy pluginu a import ze sítě s nimi spadne; upravené mapy
+  bylo nutné opsat z kap. 9.6 do webu. Nové RPM šlo nainstalovat přes staré, ale `netbox-offline-install`
+  před výměnou obrazů nezálohoval a skončil chybou, když IP Fabric zrovna nebyl dostupný (konfigurátor kód 2).
+- **Příčina:** mapy žijí jen v databázi; export v `export-konfigurace/` nejde nahrát přímo (ID typů objektů
+  nejsou mezi databázemi stejná a relační mapy v exportu chybí).
+- **Řešení:** `deploy/nastav-mapy.py` nastaví 7 polí a relaci Interface → device podle exportu z původního
+  stroje a kap. 9.6 (MACAddress a relace Interface s `object.nb_serial or object.sn`, past 10.5). Je
+  idempotentní, vypíše původní hodnoty, `MAPY_JEN_KONTROLA=1` jen ukáže rozdíly. `install.sh` ho volá při
+  každé instalaci a upgradu (`NASTAV_MAPY=0` vypne), před upgradem běžící instalace udělá `backup.sh`
+  (`ZALOHA=0` vypne), kód 2 konfigurátoru IP Fabricu jen varuje. RPM při upgradu (`dnf install ./novejsi.rpm`)
+  vypíše, že upgrade dokončí `netbox-offline-install`. Test `test/rhel9-e2e.sh` ověřuje mapy po instalaci
+  a druhý běh instalace nad běžícím NetBoxem (záloha, vrácení pokažené mapy, admin a přihlášení zůstanou).
+  Kuchařka: kroky 6a a 8 (Upgrade).
+- **Stav:** vyřešeno, ověřeno v CI (Rocky 9, offline). Import se skutečnými daty SŽ zatím neproběhl.
+
 #### 93. Kuchařka RHEL9 nepokrývala celé nasazení na offline server
 - **Příznak:** krok 6 kuchařky končil „IP Fabric → Syncs → Add → Run“. Na čistém serveru by import spadl,
   protože chyběly upravené transformační mapy a pořadí skriptů; přihlášení přes AD v kuchařce nebylo;

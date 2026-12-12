@@ -110,7 +110,8 @@ sudo ./deploy/install.sh
 
 Skript ověří kontrolní součty, nahraje obrazy (`podman load`), zkopíruje vše do `/opt/netbox-offline`,
 vygeneruje hesla do `/opt/netbox-offline/env/` (jen při prvním běhu), nainstaluje quadlety do
-`/etc/containers/systemd/`, otevře port 8000 ve firewalld, spustí služby a nahraje skripty kontroly matice.
+`/etc/containers/systemd/`, otevře port 8000 ve firewalld, spustí služby, nahraje skripty kontroly matice a nastaví transformační mapy
+IP Fabricu (`deploy/nastav-mapy.py`, kap. 9.6). Při upgradu nejdřív zazálohuje databázi.
 `/opt/commatrix` je odkaz na `/opt/netbox-offline/commatrix`, takže příkazy z dokumentace platí dál.
 
 Pak jedno z:
@@ -175,7 +176,8 @@ převezme i `SECRET_KEY` a `API_TOKEN_PEPPER_*`, aby dál platily API tokeny. Ar
 | obnova | `/opt/netbox-offline/deploy/restore.sh /opt/netbox-offline/backups/<datum>` |
 | nahrát změněné skripty/matice | upravit v `/opt/commatrix/`, pak `/opt/netbox-offline/deploy/install-commatrix.sh` |
 | skript v NetBox shellu | `/opt/netbox-offline/deploy/nb-shell.sh /opt/commatrix/primarni_ip.py` |
-| upgrade | nový balíček, znovu `deploy/install.sh` (hesla, konfigurace i data zůstanou) |
+| upgrade | `dnf install ./novejsi.rpm && netbox-offline-install` (nebo nový archiv a `deploy/install.sh`): záloha, nové obrazy, mapy; hesla, konfigurace i data zůstanou |
+| transformační mapy | nastaví je instalace; ručně `nb-shell.sh /opt/netbox-offline/deploy/nastav-mapy.py` (`MAPY_JEN_KONTROLA=1` jen ukáže rozdíly) |
 | přihlašování přes AD/LDAP | blok `AUTH_LDAP_*` v `env/netbox.env`, test `/opt/netbox-offline/deploy/ldap-test.sh <uzivatel>`, návod a požadavky na správce AD v [docs/LDAP-AD.md](docs/LDAP-AD.md) |
 
 Ekvivalenty příkazů z původní dokumentace (`docker compose …` v `/opt/netbox-docker`):
@@ -246,6 +248,7 @@ na které se dá narazit znovu:
 | 81 | proměnné v quadletech prázdné | žádné `$PROMENNE` v `Exec`/`HealthCmd`, hesla v souborech |
 | 92 | připojení na AD/LDAP | bez přeinstalace: `env/netbox.env` + `configuration/ldap_extra.py` + CA do systémových certifikátů, [docs/LDAP-AD.md](docs/LDAP-AD.md); `REMOTE_AUTH_ENABLED` nechat `false` |
 | 93 | na čistém serveru chybí upravené transformační mapy a pořadí importu | kuchařka krok 6a/6b a kontrolní seznam nasazení (krok 11) v [docs/INSTALACE-RHEL9.md](docs/INSTALACE-RHEL9.md) |
+| 94 | mapy ručně, upgrade bez zálohy, upgrade padal na nedostupném IP Fabricu | `deploy/nastav-mapy.py` v instalaci, záloha před upgradem, nové RPM = upgrade |
 
 Otevřené: varování při startu (č. 12), IPv6 link-local (43), NEDOSTUPNÉ z VLAN 333 v demo síti (48),
 výchozí API pepper po migraci (85).

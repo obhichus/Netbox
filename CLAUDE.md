@@ -23,7 +23,8 @@ Podrobně: [docs/IMPORT-RUTINA.md](docs/IMPORT-RUTINA.md) (kap. 9, postup import
 - **Pořadí importu je závazné:** `push_ipf_data.py` → ingestion (job ve `netbox-worker`) →
   `primarni_ip.py` → `prefixy.py`.
 - **Transformační mapy jsou jen v databázi** (`IPFabricTransformMap`), doslovně jsou v kap. 9.6.
-  Při obnově od nuly je nutné je zadat znovu.
+  Na RHEL9 je při každé instalaci a upgradu nastavuje `deploy/nastav-mapy.py` (volá ho `install.sh`).
+  Když měníš mapu, změň ji i tam, jinak ji příští upgrade vrátí.
 - **`nb_serial` a `nb_name`** nejsou sloupce IP Fabric, dopočítává je `push_ipf_data.py`
   (obchází chybu filtru `serial()` v pluginu a limit 64 znaků `Device.name`). Náhrady musí být
   deterministické, jinak každý import založí nová zařízení.
