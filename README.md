@@ -54,7 +54,7 @@ Verze jsou na jednom místě v [versions.env](versions.env). Odpovídají původ
 Hotový balíček je v [Releases](https://github.com/obhichus/netbox/releases): soubory
 `netbox-offline-<datum>.tar.gz.part-00`, `part-01` … a `netbox-offline-<datum>.sha256`
 (GitHub bere soubory do 2 GB, proto je archiv rozdělený). Stáhnout všechny na libovolný stroj
-a přenést na RHEL9 (USB, interní sdílení).
+a přenést na RHEL9 způsobem, který je ve firmě povolený (např. interní sdílení, `scp` z jump serveru).
 
 Na RHEL9 složit a ověřit:
 

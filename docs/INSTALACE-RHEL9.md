@@ -102,7 +102,7 @@ Na počítači s přístupem na GitHub **[uživatel]**: stránka repozitáře �
 - `netbox-offline-4.6.10-<datum>.el9.x86_64.rpm` (asi 1 GB)
 - `netbox-offline-4.6.10-<datum>.el9.x86_64.rpm.sha256`
 
-Přenést na server (USB disk, `scp`, sdílený disk) a tam **[root]**:
+Přenést na server (způsobem povoleným ve firmě, např. `scp` přes jump server nebo sdílený disk) a tam **[root]**:
 
 ```bash
 cd /tmp
@@ -121,7 +121,7 @@ Na stránce repozitáře **Releases** stáhněte u poslední verze soubory:
 - `netbox-offline-<datum>.tar.gz.part-00` (případně i `part-01`, …)
 - `netbox-offline-<datum>.sha256`
 
-Přeneste je na server (USB disk, `scp`, sdílený disk), například do `/root/instalace`:
+Přeneste je na server (způsobem povoleným ve firmě, např. `scp` přes jump server nebo sdílený disk), například do `/root/instalace`:
 
 ```bash
 scp netbox-offline-* admin@server:/tmp/              # [uživatel], z vašeho počítače
@@ -388,7 +388,7 @@ dnf remove netbox-offline        # jen při instalaci z RPM (smaže /opt/netbox-
 Server nemá internet a podpora (kolega, Claude) se na něj nedostane. Proto si všechno připravte předem
 a výstupy při problémech přenášejte ven jako text.
 
-**Přinést na server (USB, sdílený disk):**
+**Přenést na server** (povoleným způsobem: přenosové místo, sdílený disk, `scp` přes jump server; USB bývá zakázané):
 
 - [ ] RPM `netbox-offline-<datum>.el9.x86_64.rpm` z release na GitHubu, nebo archiv po částech (krok 2)
 - [ ] instalační DVD/ISO RHEL9, když na serveru chybí podman (krok 1)
