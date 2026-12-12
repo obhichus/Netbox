@@ -14,7 +14,8 @@ Obraz NetBoxu s pluginy je v [Packages](https://github.com/obhichus/Netbox/pkgs/
 
 | Kde | Co |
 |---|---|
-| [docs/INSTALACE-RHEL9.md](docs/INSTALACE-RHEL9.md) | kuchařka instalace: co nainstalovat, co kam zkopírovat, co spustit pod rootem |
+| [docs/INSTALACE-RHEL9.md](docs/INSTALACE-RHEL9.md) | kuchařka instalace: co nainstalovat, co kam zkopírovat, co spustit pod rootem; na konci kontrolní seznam nasazení na offline server |
+| [docs/LDAP-AD.md](docs/LDAP-AD.md) | přihlašování přes Active Directory (LDAP), požadavky na správce AD |
 | [docs/PROJEKT.md](docs/PROJEKT.md) | o čem projekt je, proč a co má přinést |
 | [docs/NETBOX-IPFABRIC-SOUHRN.md](docs/NETBOX-IPFABRIC-SOUHRN.md) | souhrn projektu: proč, prostředí, co se řešilo, čeho se dosáhlo, co zbývá |
 | [docs/IMPORT-RUTINA.md](docs/IMPORT-RUTINA.md) | postup importu z IP Fabricu krok za krokem, transformační mapy, kontrola po importu |
@@ -244,6 +245,7 @@ na které se dá narazit znovu:
 | 80 | RHEL bez IPv6: `Address family not supported by protocol` | `GRANIAN_HOST=0.0.0.0` v `env/netbox.env` |
 | 81 | proměnné v quadletech prázdné | žádné `$PROMENNE` v `Exec`/`HealthCmd`, hesla v souborech |
 | 92 | připojení na AD/LDAP | bez přeinstalace: `env/netbox.env` + `configuration/ldap_extra.py` + CA do systémových certifikátů, [docs/LDAP-AD.md](docs/LDAP-AD.md); `REMOTE_AUTH_ENABLED` nechat `false` |
+| 93 | na čistém serveru chybí upravené transformační mapy a pořadí importu | kuchařka krok 6a/6b a kontrolní seznam nasazení (krok 11) v [docs/INSTALACE-RHEL9.md](docs/INSTALACE-RHEL9.md) |
 
 Otevřené: varování při startu (č. 12), IPv6 link-local (43), NEDOSTUPNÉ z VLAN 333 v demo síti (48),
 výchozí API pepper po migraci (85).
