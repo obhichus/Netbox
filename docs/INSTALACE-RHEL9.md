@@ -102,7 +102,8 @@ Na počítači s přístupem na GitHub **[uživatel]**: stránka repozitáře �
 - `netbox-offline-4.6.10-<datum>.el9.x86_64.rpm` (asi 1 GB)
 - `netbox-offline-4.6.10-<datum>.el9.x86_64.rpm.sha256`
 
-Přenést na server (USB disk, `scp`, sdílený disk) a tam **[root]**:
+Přenést na server způsobem povoleným ve firmě (v SŽ většinou OneDrive, USB je zakázané), viz
+[Přenos přes OneDrive](#přenos-přes-onedrive) níže, a tam **[root]**:
 
 ```bash
 cd /tmp
@@ -121,11 +122,21 @@ Na stránce repozitáře **Releases** stáhněte u poslední verze soubory:
 - `netbox-offline-<datum>.tar.gz.part-00` (případně i `part-01`, …)
 - `netbox-offline-<datum>.sha256`
 
-Přeneste je na server (USB disk, `scp`, sdílený disk), například do `/root/instalace`:
+Přeneste je na server (OneDrive nebo jiný povolený způsob), například do `/root/instalace`. Ze sítě, kde je `scp` povolené:
 
 ```bash
 scp netbox-offline-* admin@server:/tmp/              # [uživatel], z vašeho počítače
 ```
+
+### Přenos přes OneDrive
+
+- Nahrát RPM (nebo všechny části archivu) **spolu se souborem `.sha256`** a na serveru vždy spustit
+  `sha256sum -c`. Synchronizace, přerušené stažení nebo antivir umí soubor poškodit beze slova.
+- Když firemní OneDrive odmítne velký soubor nebo příponu `.rpm`, použijte variantu 2b: archiv po částech
+  (`part-00`, `part-01`, …) se stejnou kontrolou součtů.
+- Na offline serveru se soubory stáhnou z OneDrive tak, jak je u vás zavedené (webový OneDrive
+  z přenosové stanice, sdílená složka). Instalace pak pokračuje z lokálního adresáře, např. `/root/instalace`.
+- Hesla, `env/` ani `ipf.env` přes OneDrive nepřenášejte.
 
 ### 2c. Obraz NetBoxu z GitHub Packages (jen server s přístupem na ghcr.io)
 
@@ -388,7 +399,7 @@ dnf remove netbox-offline        # jen při instalaci z RPM (smaže /opt/netbox-
 Server nemá internet a podpora (kolega, Claude) se na něj nedostane. Proto si všechno připravte předem
 a výstupy při problémech přenášejte ven jako text.
 
-**Přinést na server (USB, sdílený disk):**
+**Přenést na server** (přes OneDrive, USB je v SŽ zakázané; vždy i s `.sha256`, viz [Přenos přes OneDrive](#přenos-přes-onedrive)):
 
 - [ ] RPM `netbox-offline-<datum>.el9.x86_64.rpm` z release na GitHubu, nebo archiv po částech (krok 2)
 - [ ] instalační DVD/ISO RHEL9, když na serveru chybí podman (krok 1)

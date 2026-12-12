@@ -15,6 +15,8 @@ Hesla, tokeny a adresy strojů jsou záměrně vynechány.
   před prvním importem), 6b (závazné pořadí importu přes `nb-shell.sh`), AD/LDAP v kroku 5 a nový krok 11
   „Kontrolní seznam nasazení na offline server“ (co přinést, co vyřídit předem, pořadí, co poslat při chybě).
   V `IMPORT-RUTINA.md` poznámka, jak příkazy spouštět na RHEL9.
+  Přenos souborů na server: v SŽ je USB zakázané, soubory se nosí přes OneDrive (oddíl „Přenos přes OneDrive“
+  v kroku 2: vždy s `.sha256`, při odmítnutí velkého souboru archiv po částech).
 - **Stav:** obejito: transformační mapy se na novém serveru zadávají ručně, skript na jejich nahrání
   z `export-konfigurace/` zatím není (ID typů objektů v exportu nejsou přenositelná, relační mapy v exportu chybí).
 
