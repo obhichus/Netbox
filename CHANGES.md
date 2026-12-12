@@ -4,6 +4,20 @@ Historie změn a všech problémů, které se při stavbě a provozu řešily. N
 Každý problém má **Příznak / Příčina / Řešení / Stav** (vyřešeno · obejito · otevřené).
 Hesla, tokeny a adresy strojů jsou záměrně vynechány.
 
+## 2026-12-12: dokumentace nasazení na offline server
+
+#### 93. Kuchařka RHEL9 nepokrývala celé nasazení na offline server
+- **Příznak:** krok 6 kuchařky končil „IP Fabric → Syncs → Add → Run“. Na čistém serveru by import spadl,
+  protože chyběly upravené transformační mapy a pořadí skriptů; přihlášení přes AD v kuchařce nebylo;
+  `IMPORT-RUTINA.md` má příkazy jen pro původní stroj s docker compose.
+- **Příčina:** kuchařka vznikla před laděním importu a před LDAP (PR #9, sloučeno 2026-12-12).
+- **Řešení:** [docs/INSTALACE-RHEL9.md](docs/INSTALACE-RHEL9.md): krok 6a (transformační mapy podle kap. 9.6,
+  před prvním importem), 6b (závazné pořadí importu přes `nb-shell.sh`), AD/LDAP v kroku 5 a nový krok 11
+  „Kontrolní seznam nasazení na offline server“ (co přinést, co vyřídit předem, pořadí, co poslat při chybě).
+  V `IMPORT-RUTINA.md` poznámka, jak příkazy spouštět na RHEL9.
+- **Stav:** obejito: transformační mapy se na novém serveru zadávají ručně, skript na jejich nahrání
+  z `export-konfigurace/` zatím není (ID typů objektů v exportu nejsou přenositelná, relační mapy v exportu chybí).
+
 ## 2026-12-10: přihlašování přes Active Directory (LDAP)
 
 #### 92. NetBox je potřeba připojit na AD/LDAP; nutná přeinstalace?

@@ -10,6 +10,11 @@ v [commatrix/](../commatrix/)). NetBox běží z `/opt/netbox-docker` (oficiáln
 
 Chyby, na které jsme při stavbě importu narazili, jsou v [10. Známé pasti](ZNAME-PASTI.md).
 
+> **Na RHEL9 (offline instalace):** skripty jsou v `/opt/commatrix` (odkaz na `/opt/netbox-offline/commatrix`)
+> a místo `docker compose exec -T netbox /opt/netbox/netbox/manage.py shell < soubor.py` se spouští
+> `/opt/netbox-offline/deploy/nb-shell.sh soubor.py PROMENNA=hodnota`. `RQ_DEFAULT_TIMEOUT` je už v
+> `configuration/extra.py` balíčku. Postup na novém serveru: [INSTALACE-RHEL9.md, krok 6](INSTALACE-RHEL9.md#6-napojení-na-ip-fabric-sž-root).
+
 
 ## 9.1 Přehled kroků
 

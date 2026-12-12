@@ -6,6 +6,9 @@ pod kým se spouští:
 - **[root]**: jako root, nebo přes `sudo` (vše, co pracuje s podmanem, systemd a `/opt`)
 - **[uživatel]**: běžný uživatel, root není potřeba
 
+Na offline server SŽ začněte [kontrolním seznamem nasazení](#11-kontrolní-seznam-nasazení-na-offline-server)
+(co přinést, co vyřídit předem, pořadí kroků).
+
 Kontejnery běží pod rootem (rootful podman) jako systémové služby. Dají se tak spouštět při startu
 serveru, a skripty proto pracují s nimi jen přes root.
 
@@ -226,6 +229,19 @@ Převezme se databáze, média, skripty, `SECRET_KEY` a peppery API tokenů, tak
 
 Pak v prohlížeči **[uživatel]**: `http://<server>:8000/`
 
+### Přihlašování přes Active Directory (volitelné) **[root]**
+
+Bez přeinstalace: vyplnit blok `AUTH_LDAP_*` v `/opt/netbox-offline/env/netbox.env`, CA certifikát AD dát
+do systémových certifikátů RHEL, `systemctl restart netbox netbox-worker` a ověřit:
+
+```bash
+/opt/netbox-offline/deploy/ldap-test.sh            # spojení, TLS, servisní účet
+/opt/netbox-offline/deploy/ldap-test.sh jnovak     # navíc uživatel a jeho skupiny
+```
+
+Postup a seznam údajů, které je potřeba dostat od správce AD: [LDAP-AD.md](LDAP-AD.md). Lokální účet
+správce z `create-superuser.sh` funguje dál, nechte si ho jako záložní.
+
 ---
 
 ## 6. Napojení na IP Fabric SŽ **[root]**
@@ -249,7 +265,33 @@ Výsledek: plugin dostane SDK odpovídající verzi (přepnutí běží bez inte
 v **IP Fabric → Sources**. Konfigurátor ověří spojení a načte seznam snímků. Když spojení selže, vypíše
 důvod a skončí kódem 2. Opravte příčinu (URL, firewall, certifikát, účet) a spusťte ho znovu.
 
-Import dat do NetBoxu pak v prohlížeči: **IP Fabric → Syncs → Add** (zdroj, snímek, co importovat) a **Run**.
+### 6a. Transformační mapy, před prvním importem **[uživatel, správce NetBoxu]**
+
+Čistá instalace má jen výchozí mapy pluginu. S nimi import na síti SŽ spadne (sériová čísla NULL,
+jména delší než 64 znaků, IP adresy bez rozhraní). Upravené mapy jsou jen v databázi, takže je na novém
+serveru musíte zadat ručně v **IP Fabric → Transform Maps**, doslovně podle
+[IMPORT-RUTINA.md, kap. 9.6](IMPORT-RUTINA.md#96-transformační-mapy). Pomůcka:
+`export-konfigurace/plugin-ipfabrictransformfield.json` ukazuje stav na původním stroji (pole `template`).
+Při převzetí dat ze starého stroje (krok 5) se mapy přenesou s databází a tento krok odpadá.
+
+Mapy IPAddress a MACAddress musí obsahovat `object.nb_serial or object.sn`, ne jen `nb_serial`
+(past [10.5](ZNAME-PASTI.md#105-po-opravě-serialu-spadnou-všechny-ip-adresy-na-nulu)).
+
+### 6b. Import, pořadí je závazné **[root]**
+
+```bash
+cd /opt/commatrix
+/opt/netbox-offline/deploy/nb-shell.sh push_ipf_data.py IPF_SNAPSHOT=<id snímku>   # 1. data z IP Fabricu
+#   2. ingesce: v prohlížeči IP Fabric -> Syncs -> Add (zdroj, snímek, co importovat) -> Run,
+#      doběh v Operations -> Jobs (velká síť: hodiny; limit úlohy je 2 hodiny, configuration/extra.py)
+/opt/netbox-offline/deploy/nb-shell.sh primarni_ip.py                             # 3. primární IP
+/opt/netbox-offline/deploy/nb-shell.sh prefixy.py                                 # 4. prefixy
+```
+
+Zdroj v režimu *local* (konfigurátor to vypsal) si data stahuje sám a krok 1 odpadá. Podrobnosti, kontrola
+počtů po importu a chyby: [IMPORT-RUTINA.md](IMPORT-RUTINA.md) a [ZNAME-PASTI.md](ZNAME-PASTI.md).
+Příkazy jsou tam psané pro původní stroj (`docker compose exec -T netbox manage.py shell < soubor`),
+na RHEL9 místo toho `nb-shell.sh soubor`.
 
 IP Fabric není ze serveru dostupný? Data se dají přenést jako soubor, postup je v `commatrix/README.md`
 („Snímek bez připojení k IP Fabricu“).
@@ -338,3 +380,43 @@ systemctl daemon-reload
 # soubory:           rm -rf /opt/netbox-offline /opt/commatrix
 dnf remove netbox-offline        # jen při instalaci z RPM (smaže /opt/netbox-offline-balik)
 ```
+
+---
+
+## 11. Kontrolní seznam nasazení na offline server
+
+Server nemá internet a podpora (kolega, Claude) se na něj nedostane. Proto si všechno připravte předem
+a výstupy při problémech přenášejte ven jako text.
+
+**Přinést na server (USB, sdílený disk):**
+
+- [ ] RPM `netbox-offline-<datum>.el9.x86_64.rpm` z release na GitHubu, nebo archiv po částech (krok 2)
+- [ ] instalační DVD/ISO RHEL9, když na serveru chybí podman (krok 1)
+- [ ] CA certifikát (PEM) interní certifikační autority: pro IP Fabric a pro AD
+- [ ] CSV komunikační matice, případně exporty konfigurací firewallů pro `fw_matice.py`
+- [ ] při převzetí dat: `netbox-export-<datum>.tar.gz` ze starého stroje (krok 5)
+- [ ] tento repozitář nebo aspoň `docs/` (transformační mapy, kap. 9.6), aby šel číst i bez internetu
+
+**Vyřídit předem s ostatními:**
+
+- [ ] servisní účet do IP Fabricu jen pro čtení (API token), verze IP Fabricu (SŽ: 7.5)
+- [ ] průchod firewallem: server → IP Fabric 443/tcp, uživatelé → server 8000/tcp, server → AD 636/tcp
+- [ ] údaje od správce AD podle [LDAP-AD.md](LDAP-AD.md) (servisní účet, řadiče, base DN, skupiny, CA)
+- [ ] místo na disku podle tabulky v kroku 0
+
+**Pořadí nasazení:**
+
+1. [ ] podman (krok 1), ověření `podman --version`
+2. [ ] instalace balíčku (kroky 2 až 4), `systemctl status 'netbox*'` vše `active`
+3. [ ] správce nebo převzetí dat (krok 5), přihlášení v prohlížeči
+4. [ ] AD/LDAP (krok 5, volitelné), `ldap-test.sh <uživatel>` bez chyb
+5. [ ] IP Fabric (krok 6), konfigurátor skončí bez chyby a vypíše snímky
+6. [ ] transformační mapy (6a), pak import v pořadí 6b
+7. [ ] kontrola počtů proti dashboardu IP Fabricu ([IMPORT-RUTINA.md, kap. 9.7](IMPORT-RUTINA.md#97-kontrola-po-importu))
+8. [ ] kontrola matice (krok 7)
+9. [ ] noční záloha do cronu a kopie záloh mimo server (krok 8)
+
+**Když něco nejde:** spusťte diagnostiku z kroku 9 a přeneste ven `diag.txt` nebo přesný text chyby
+(opsaný nebo fotka obrazovky) a příkaz, který ji vyvolal. Soubory z `env/`, `ipf.env` a hesla nikdy
+neposílejte. První import na velké síti může trvat dlouho (odhad kolem 3 dnů), průběh je v
+`journalctl -u netbox-worker -f` a v Operations → Jobs.
