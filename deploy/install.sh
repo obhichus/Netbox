@@ -35,6 +35,15 @@ else
   echo "SHA256SUMS chybi (spousteno z gitu?), preskakuji"
 fi
 
+# Upgrade: pred vymenou obrazu zaloha bezici databaze (vypnuti: ZALOHA=0 netbox-offline-install).
+if [ "${ZALOHA:-1}" = 1 ] && [ -f "$DEST/env/netbox.env" ] \
+   && podman container exists netbox-postgres 2>/dev/null && podman container exists netbox 2>/dev/null \
+   && [ "$(podman inspect -f '{{.State.Running}}' netbox-postgres 2>/dev/null)" = true ] \
+   && [ "$(podman inspect -f '{{.State.Running}}' netbox 2>/dev/null)" = true ]; then
+  say "upgrade: zaloha pred zmenou do $DEST/backups"
+  "$SRC/deploy/backup.sh" || die "zaloha pred upgradem selhala; opravte, nebo spustte se ZALOHA=0"
+fi
+
 say "nahravam obrazy do podmanu"
 for t in "$SRC"/images/*.tar; do
   [ -e "$t" ] || die "v $SRC/images nejsou zadne obrazy - postavte balicek pres build/build-bundle.sh"
@@ -131,10 +140,25 @@ podman healthcheck run netbox >/dev/null 2>&1 || die "NetBox neni zdravy, viz: j
 say "skripty komunikacni matice"
 "$DEST/deploy/install-commatrix.sh"
 
+# Transformacni mapy pluginu na stav z kap. 9.6 (idempotentni; vypnuti: NASTAV_MAPY=0 netbox-offline-install).
+if [ "${NASTAV_MAPY:-1}" = 1 ]; then
+  say "transformacni mapy IP Fabricu (docs/IMPORT-RUTINA.md kap. 9.6)"
+  "$DEST/deploy/nb-shell.sh" "$DEST/deploy/nastav-mapy.py" 2>&1 | grep -vE '^🧬|objects imported|^$' || true
+  "$DEST/deploy/nb-shell.sh" "$DEST/deploy/nastav-mapy.py" MAPY_JEN_KONTROLA=1 2>/dev/null | grep "k nastaveni 0 poli" >/dev/null \
+    || die "transformacni mapy se nepodarilo nastavit, spustte rucne: $DEST/deploy/nb-shell.sh $DEST/deploy/nastav-mapy.py"
+fi
+
+# LDAP blok pribyl az po v1.0; na upgradovanem serveru ho v env/netbox.env neni.
+grep -q AUTH_LDAP "$DEST/env/netbox.env" \
+  || echo "Pozn.: prihlasovani pres AD/LDAP: blok AUTH_LDAP_* je v $DEST/env/netbox.env.example, navod docs/LDAP-AD.md"
+
 # Po upgradu znovu nastavit SDK podle verze IP Fabricu (pri prvni instalaci se preskoci).
 if [ -e "$DEST/env/ipfabric.conf" ]; then
   say "napojeni na IP Fabric podle $DEST/env/ipfabric.conf"
-  "$DEST/deploy/configure-ipfabric.py" --apply
+  rc=0; "$DEST/deploy/configure-ipfabric.py" --apply || rc=$?
+  # kod 2 = SDK je nastavene, jen IP Fabric ted neni dostupny; upgrade kvuli tomu nezastavovat
+  [ "$rc" = 0 ] || [ "$rc" = 2 ] || die "konfigurator IP Fabricu skoncil kodem $rc"
+  [ "$rc" = 0 ] || echo "VAROVANI: IP Fabric neni dostupny, NetBox bezi; spojeni overte pozdeji: netbox-ipfabric-config"
 fi
 
 cat <<EOF

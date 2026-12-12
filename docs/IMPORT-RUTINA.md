@@ -132,6 +132,11 @@ grep -n 'ipaddress' /opt/commatrix/prefixy.py
 Mapy nejsou v žádném souboru – jsou v databázi NetBoxu (`IPFabricTransformMap`). Při obnově z nuly
 je nutné je zadat znovu, jinak import spadne. Proto jsou tady.
 
+Na RHEL9 je zadává skript [deploy/nastav-mapy.py](../deploy/nastav-mapy.py), který spouští `install.sh` při
+každé instalaci a upgradu (ručně: `nb-shell.sh /opt/netbox-offline/deploy/nastav-mapy.py`, jen kontrola
+s `MAPY_JEN_KONTROLA=1`). Oproti textu níže má v mapách MACAddress a v relaci Interface → device
+`object.nb_serial or object.sn` (důvod v poznámce na konci kapitoly a v 10.5).
+
 **Device.serial**
 
 ```jinja
